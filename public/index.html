@@ -120,11 +120,16 @@ const unlock=async pw=>{
 const form=$("sec"),msg=$("secmsg");
 // Max. 7 Fehlversuche, danach ist Secret Access gesperrt.
 // Der Zähler liegt nur im Speicher: Neu laden setzt ihn zurück.
-const MAX_TRIES=7;let tries=0,busy=false;
+const MAX_TRIES=7;const EGGS=["2027","777","2706","0815"];let tries=0,busy=false;
 const lock=()=>{$("pw").disabled=true;form.querySelector("button").disabled=true};
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(busy||tries>=MAX_TRIES)return;
   const pw=$("pw").value.trim();if(!pw)return;
+  // Easter Egg: offensichtliche Codes bekommen einen Spruch und zählen nicht als Fehlversuch
+  if(EGGS.includes(pw)){
+    $("pw").value="";msg.textContent="You really thought I'd pick such a cheap password?";
+    form.classList.remove("no");void form.offsetWidth;form.classList.add("no");return;
+  }
   busy=true;msg.textContent="…";
   try{
     const url=await unlock(pw);

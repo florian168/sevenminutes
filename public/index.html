@@ -141,7 +141,7 @@ form.addEventListener("submit",async e=>{
     form.classList.remove("no");void form.offsetWidth;form.classList.add("no");
     $("pw").value="";
     if(left<=0){
-      lock();msg.textContent="Too many failed attempts – Secret Access is closed.";
+      lock();msg.textContent="Too many failed attempts – secret access is closed.";
     }else{
       const w=document.createElement("span");w.className="warn";
       w.textContent=left===1?"Last attempt – after this, access closes.":left+" of "+MAX_TRIES+" attempts left – after that, access closes.";

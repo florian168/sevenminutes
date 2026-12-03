@@ -34,6 +34,8 @@ h1{font-size:clamp(40px,9vw,84px);font-weight:700;letter-spacing:-.04em;line-hei
 .sec button:active{transform:scale(.97);opacity:.85}
 .sec input:focus-visible,.sec button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
 .sec.no{animation:shake .35s}
+.sec input:disabled,.sec button:disabled{opacity:.35;cursor:not-allowed}
+.secmsg .warn{color:#ff9f0a}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .secmsg{min-height:24px;margin-top:14px;font-size:16px;color:var(--mute);overflow-wrap:anywhere}
 .secmsg a{color:#0a84ff;font-weight:600;text-decoration:none}
@@ -116,17 +118,31 @@ const unlock=async pw=>{
   return new TextDecoder().decode(out);
 };
 const form=$("sec"),msg=$("secmsg");
+// Max. 7 Fehlversuche, danach ist Secret Access gesperrt.
+// Der Zähler liegt nur im Speicher: Neu laden setzt ihn zurück.
+const MAX_TRIES=7;let tries=0,busy=false;
+const lock=()=>{$("pw").disabled=true;form.querySelector("button").disabled=true};
 form.addEventListener("submit",async e=>{
-  e.preventDefault();const pw=$("pw").value.trim();if(!pw)return;
-  msg.textContent="…";
+  e.preventDefault();if(busy||tries>=MAX_TRIES)return;
+  const pw=$("pw").value.trim();if(!pw)return;
+  busy=true;msg.textContent="…";
   try{
     const url=await unlock(pw);
     if(!/^https:\/\//.test(url))throw 0;
     const a=document.createElement("a");a.href=url;a.rel="noopener";a.textContent=url;
     msg.textContent="";msg.append(a);
   }catch(err){
-    msg.textContent="Falsches Passwort";form.classList.remove("no");void form.offsetWidth;form.classList.add("no");
-  }
+    tries++;const left=MAX_TRIES-tries;
+    form.classList.remove("no");void form.offsetWidth;form.classList.add("no");
+    $("pw").value="";
+    if(left<=0){
+      lock();msg.textContent="Zu viele Fehlversuche – Secret Access ist geschlossen.";
+    }else{
+      const w=document.createElement("span");w.className="warn";
+      w.textContent=left===1?"Letzter Versuch – danach schließt sich der Zugang.":"Noch "+left+" von "+MAX_TRIES+" Versuchen, danach schließt sich der Zugang.";
+      msg.textContent="Falsches Passwort · ";msg.append(w);
+    }
+  }finally{busy=false}
 });
 }
 </script>

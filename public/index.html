@@ -120,7 +120,7 @@ const unlock=async pw=>{
 const form=$("sec"),msg=$("secmsg");
 // Max. 7 Fehlversuche, danach ist Secret Access gesperrt.
 // Der Zähler liegt nur im Speicher: Neu laden setzt ihn zurück.
-const MAX_TRIES=7;const EGGS=["2027","777","2706","0815"];let tries=0,busy=false;
+const MAX_TRIES=7;const EGGS=["2027","777","2706","0815","1234","111","222","333","444","555","666","7777","88888","99999"];let tries=0,busy=false;
 const lock=()=>{$("pw").disabled=true;form.querySelector("button").disabled=true};
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(busy||tries>=MAX_TRIES)return;

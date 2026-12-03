@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
 display:grid;place-items:center;min-height:100svh;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
-main{width:100%;max-width:720px}
+main{width:100%;max-width:720px;min-width:0}
 h1{font-size:clamp(40px,9vw,84px);font-weight:700;letter-spacing:-.04em;line-height:1}
 .date{margin-top:12px;font-size:clamp(17px,2.4vw,21px);color:var(--mute);letter-spacing:-.01em}
 .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);margin-top:clamp(36px,7vw,64px)}
@@ -27,7 +27,18 @@ h1{font-size:clamp(40px,9vw,84px);font-weight:700;letter-spacing:-.04em;line-hei
 .play i::after{content:"";margin-left:6px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}
 .cta{margin-top:18px;font-size:17px;font-weight:600}
 .rel a:focus-visible{outline:3px solid #0a84ff;outline-offset:4px}
-footer{margin-top:clamp(40px,8vw,72px);font-size:12px;color:var(--mute)}
+.sec{display:flex;gap:10px;justify-content:center;margin:clamp(36px,7vw,56px) auto 0;max-width:420px}
+.sec input{flex:1 1 auto;width:100%;min-width:0;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);font:17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:.1em}
+.sec input::placeholder{letter-spacing:0;color:var(--mute)}
+.sec button{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:99px;background:#f5f5f7;color:#000;font:600 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer;transition:transform .1s,opacity .2s}
+.sec button:active{transform:scale(.97);opacity:.85}
+.sec input:focus-visible,.sec button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+.sec.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.secmsg{min-height:24px;margin-top:14px;font-size:16px;color:var(--mute);overflow-wrap:anywhere}
+.secmsg a{color:#0a84ff;font-weight:600;text-decoration:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:clamp(28px,6vw,56px);font-size:12px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.rel img{transition:none}}
 </style>
@@ -51,6 +62,13 @@ footer{margin-top:clamp(40px,8vw,72px);font-size:12px;color:var(--mute)}
 </a>
 <p class="cta">Jetzt auf YouTube ansehen</p>
 </section>
+
+<form class="sec" id="sec" autocomplete="off">
+<label for="pw" class="vh">Passwort</label>
+<input id="pw" type="password" inputmode="numeric" placeholder="Passwort">
+<button type="submit">Secret Access</button>
+</form>
+<p class="secmsg" id="secmsg" aria-live="polite"></p>
 
 <footer>created by <strong>flomado.</strong> © 2026</footer>
 </main>
@@ -85,6 +103,31 @@ const tick=()=>{
   $("s").textContent=pad(Math.floor(ms/1e3)%60);
 };
 tick();timer=setInterval(tick,1000);
+
+// Secret Access: Link ist mit dem Passwort verschlüsselt (AES-GCM), steht nicht im Klartext im Code.
+// PLATZHALTER: aktuell https://youtu.be/rwVDfogp5N8 – im nächsten Jahr durch den Album-Link ersetzen.
+// Neu verschlüsseln mit: node tools/encrypt.js PASSWORT URL
+const SECRET={s:"FIaleXQPx9rWDhcnYelo9Q==",i:"nMwgFar5oW9r5vHL",c:"Ajc1+EAvmpCMuItTa/V6yHSb5dVr6vg2E89XRh6UjD1OFIfGp6XWEcfrDP6ihZhocVyRs/7Ld3zLhpW/5KTo8Q=="};
+const b64=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
+const unlock=async pw=>{
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SECRET.s),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const out=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(SECRET.i)},key,b64(SECRET.c));
+  return new TextDecoder().decode(out);
+};
+const form=$("sec"),msg=$("secmsg");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();const pw=$("pw").value.trim();if(!pw)return;
+  msg.textContent="…";
+  try{
+    const url=await unlock(pw);
+    if(!/^https:\/\//.test(url))throw 0;
+    const a=document.createElement("a");a.href=url;a.rel="noopener";a.textContent=url;
+    msg.textContent="";msg.append(a);
+  }catch(err){
+    msg.textContent="Falsches Passwort";form.classList.remove("no");void form.offsetWidth;form.classList.add("no");
+  }
+});
 }
 </script>
 </body>

@@ -1,5 +1,5 @@
 // Erzeugt den SECRET-Block für public/index.html.
-// Aufruf: node tools/encrypt.js 72027 "https://youtu.be/NEUER-LINK"
+// Aufruf: node tools/encrypt.js PASSWORT "https://youtu.be/NEUER-LINK"
 const c = require("crypto");
 const [pw, url] = process.argv.slice(2);
 if (!pw || !url) { console.error("Aufruf: node tools/encrypt.js PASSWORT URL"); process.exit(1); }

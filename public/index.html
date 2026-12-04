@@ -132,9 +132,9 @@ const tick=()=>{
 tick();timer=setInterval(tick,1000);
 
 // Secret Access: Link ist mit dem Passwort verschlüsselt (AES-GCM), steht nicht im Klartext im Code.
-// PLATZHALTER: aktuell https://youtu.be/rwVDfogp5N8 – im nächsten Jahr durch den Album-Link ersetzen.
+// Ziel-Link (verschlüsselt mit dem Zugangscode).
 // Neu verschlüsseln mit: node tools/encrypt.js PASSWORT URL
-const SECRET={s:"FIaleXQPx9rWDhcnYelo9Q==",i:"nMwgFar5oW9r5vHL",c:"Ajc1+EAvmpCMuItTa/V6yHSb5dVr6vg2E89XRh6UjD1OFIfGp6XWEcfrDP6ihZhocVyRs/7Ld3zLhpW/5KTo8Q=="};
+const SECRET={s:"c1+w6BN9t7VtUvmy2ncKzg==",i:"OMk0V6CAb4OpAXBT",c:"MaTXNNb+YZj1mu0/Hau6uwsaq/wOx1e8IbQZ/IpiiG7DrF+K5GzDUNK9r53srhpKw3A+1fmE2yxpJeU="};
 const b64=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
 const unlock=async pw=>{
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);

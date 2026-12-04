@@ -43,6 +43,24 @@ h1{font-size:clamp(40px,9vw,84px);font-weight:700;letter-spacing:-.04em;line-hei
 footer{margin-top:clamp(28px,6vw,56px);font-size:12px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.rel img{transition:none}}
+/* Handy quer: alles auf einen Bildschirm, ohne Scrollen */
+@media (orientation:landscape) and (max-height:560px){
+ body{min-height:100svh;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ main{max-width:min(720px,150svh)}
+ h1{font-size:min(15svh,9vw)}
+ .date{margin-top:1.5svh;font-size:min(4.6svh,21px)}
+ .cd{margin-top:5svh;gap:min(3svh,14px)}
+ .cd div{padding:3.6svh 4px;border-radius:min(5svh,22px)}
+ .cd b{font-size:min(15svh,72px)}
+ .cd span{margin-top:1.4svh;font-size:min(3.6svh,14px)}
+ .rel a{margin:4svh auto 0;height:38svh;width:auto;aspect-ratio:16/9}
+ .cta{margin-top:1.5svh;font-size:min(4.4svh,17px)}
+ .sec{margin-top:5svh}
+ .sec input,.sec button{min-height:min(11svh,44px);font-size:min(4.6svh,16px)}
+ .secmsg{min-height:0;margin-top:1.5svh;font-size:min(4.2svh,16px)}
+ .secmsg:empty{margin-top:0}
+ footer{margin-top:3svh;font-size:min(3.4svh,12px)}
+}
 </style>
 </head>
 <body>

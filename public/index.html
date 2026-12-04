@@ -43,6 +43,13 @@ h1{font-size:clamp(40px,9vw,84px);font-weight:700;letter-spacing:-.04em;line-hei
 footer{margin-top:clamp(28px,6vw,56px);font-size:12px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.rel img{transition:none}}
+/* Handy hochkant: Countdown als 2x2 (Tage/Stunden oben, Minuten/Sekunden unten) */
+@media (orientation:portrait) and (max-width:600px){
+ .cd{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .cd div{padding:22px 4px;border-radius:22px}
+ .cd b{font-size:clamp(44px,15vw,72px)}
+ .cd span{font-size:14px}
+}
 /* Handy quer: alles auf einen Bildschirm, ohne Scrollen */
 @media (orientation:landscape) and (max-height:560px){
  body{min-height:100svh;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
